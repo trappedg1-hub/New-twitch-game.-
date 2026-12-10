@@ -9,10 +9,9 @@ export const STREAMER_DISPLAY_NAME = {
 export const DAY_STAGES: DayStage[] = [
   {
     day: 1,
-    image: '/assets/scenes/day01.webp',
-    fallbackImage: '/assets/scenes/day01.png',
-    roomBg: '/assets/rooms/room_tier1_cis.webp',
-    chairAsset: '/assets/furniture/chair_old_office.webp',
+    image: '/assets/scenes/day01_close_cam.webp',
+    fallbackImage: '/assets/scenes/day01_close_cam.webp',
+    roomBg: '/assets/rooms/canon_cis_room.webp',
     avatar: '/assets/ui/avatar_shy.png',
     category: { ru: 'Общение (Just Chatting)', en: 'Just Chatting' },
     tags: [
@@ -72,7 +71,7 @@ export const DAY_STAGES: DayStage[] = [
       {
         id: 'head',
         label: { ru: 'Погладить / Смутить', en: 'Headpat / Fluster' },
-        bounds: { top: 5, left: 38, width: 24, height: 28 },
+        bounds: { top: 3, left: 40, width: 20, height: 25 },
         critBonus: 0.06,
         corruptionGain: 2.2,
         emoji: '😳',
@@ -85,7 +84,7 @@ export const DAY_STAGES: DayStage[] = [
       {
         id: 'chest',
         label: { ru: 'Тап по груди', en: 'Tap Chest' },
-        bounds: { top: 34, left: 37, width: 26, height: 32 },
+        bounds: { top: 25, left: 36, width: 28, height: 29 },
         critBonus: 0.14,
         corruptionGain: 3.8,
         emoji: '💗',
@@ -98,7 +97,7 @@ export const DAY_STAGES: DayStage[] = [
       {
         id: 'hips',
         label: { ru: 'Тап по ножкам', en: 'Tap Thighs' },
-        bounds: { top: 68, left: 35, width: 30, height: 30 },
+        bounds: { top: 54, left: 35, width: 30, height: 31 },
         critBonus: 0.1,
         corruptionGain: 3.0,
         emoji: '✨',

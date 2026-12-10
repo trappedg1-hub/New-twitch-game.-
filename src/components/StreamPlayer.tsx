@@ -106,41 +106,62 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
       }`}
       style={{ touchAction: 'manipulation' }}
     >
-      {/* LAYER 0: Empty Room Background Plate (prevents black borders on spring jiggle + transitions) */}
+      {/* LAYER 0: Room background — fixed webcam perspective */}
       <img
         src={stage.roomBg}
         alt=""
         draggable={false}
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-90 scale-105 blur-[1px]"
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
       />
 
-      {/* LAYER 1: Main Semi-Realistic Manhwa Streamer Feed */}
+      {/* LAYER 1: Alisha + chair as one cutout. Stage her behind the desk, with face/torso close to webcam. */}
       <div
-        className="relative w-full h-full will-change-transform animate-breathe"
-        style={{
-          transformOrigin: `${tapOrigin.x}% ${tapOrigin.y}%`,
-        }}
+        className="absolute inset-0 w-full h-full will-change-transform animate-breathe pointer-events-none"
+        style={{ transformOrigin: `${tapOrigin.x}% ${tapOrigin.y}%` }}
       >
-        <picture>
-          <source srcSet={stage.image} type="image/webp" />
+        {stage.day === 1 ? (
           <img
-            src={stage.fallbackImage}
-            alt={`Day ${stage.day}`}
+            src="/assets/heroine/day01_shy_style_cutout.webp"
+            alt="Alisha, shy on her first stream"
             draggable={false}
-            className="w-full h-full object-cover pointer-events-none transition-transform duration-100 ease-out"
+            className="absolute left-1/2 bottom-0 h-[96%] w-auto max-w-none object-contain transition-transform duration-100 ease-out"
             style={{
-              transform: getSceneTransform(),
-              transformOrigin: `${tapOrigin.x}% ${tapOrigin.y}%`,
-              filter:
-                hypeTrainSec > 0
-                  ? 'saturate(1.28) contrast(1.06) brightness(1.05)'
-                  : corruptionPct > 75
-                  ? 'saturate(1.14) brightness(1.02)'
-                  : 'none',
+              transform: `translateX(-50%) ${getSceneTransform()}`,
+              transformOrigin: '50% 50%',
             }}
           />
-        </picture>
+        ) : (
+          <picture>
+            <source srcSet={stage.image} type="image/webp" />
+            <img
+              src={stage.fallbackImage}
+              alt={`Day ${stage.day}`}
+              draggable={false}
+              className="w-full h-full object-cover transition-transform duration-100 ease-out"
+              style={{
+                transform: getSceneTransform(),
+                transformOrigin: `${tapOrigin.x}% ${tapOrigin.y}%`,
+                filter:
+                  hypeTrainSec > 0
+                    ? 'saturate(1.28) contrast(1.06) brightness(1.05)'
+                    : corruptionPct > 75
+                    ? 'saturate(1.14) brightness(1.02)'
+                    : 'none',
+              }}
+            />
+          </picture>
+        )}
       </div>
+
+      {/* LAYER 1.5: Foreground desk lip from the room plate; keeps Alisha's shoes/legs behind the desk edge */}
+      {stage.day === 1 && (
+        <img
+          src="/assets/rooms/canon_desk_foreground.webp"
+          alt=""
+          draggable={false}
+          className="absolute bottom-0 left-0 z-10 w-full h-auto pointer-events-none"
+        />
+      )}
 
       {/* LAYER 2: Foreground OBS ASMR Desk Rig (Studio Mic + RGB StreamDeck when bought/unlocked) */}
       {(ownedPropIds.includes('asmr_mic') && stage.day !== 6 && stage.day !== 9 && stage.day !== 7) && (
