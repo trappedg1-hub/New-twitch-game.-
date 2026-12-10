@@ -37,26 +37,74 @@ interface SavedState {
   prestigeMult: number;
   upgradeLevels: Record<string, number>;
   lang: Language;
+  muted?: boolean;
+  savedAt?: number;
 }
+
+const OFFLINE_CAP_SECONDS = 8 * 60 * 60;
+const OFFLINE_EFFICIENCY = 0.5;
 
 function loadSavedState(): SavedState | null {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as SavedState;
+    const parsed: unknown = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!parsed || typeof parsed !== 'object') return null;
+    const data = parsed as Partial<SavedState>;
+    const finite = (value: unknown, fallback: number) =>
+      typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : fallback;
+    const levels = data.upgradeLevels && typeof data.upgradeLevels === 'object'
+      ? Object.fromEntries(Object.entries(data.upgradeLevels).map(([id, value]) => [
+          id,
+          typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0,
+        ]))
+      : {};
+    return {
+      bits: finite(data.bits, 0),
+      subs: finite(data.subs, 0),
+      currentDay: Math.min(10, Math.max(1, Math.floor(finite(data.currentDay, 1)))),
+      maxUnlockedDay: Math.min(10, Math.max(1, Math.floor(finite(data.maxUnlockedDay, 1)))),
+      corruption: Math.min(100, finite(data.corruption, 0)),
+      prestigeMult: Math.max(1, finite(data.prestigeMult, 1)),
+      upgradeLevels: levels,
+      lang: data.lang === 'en' ? 'en' : 'ru',
+      muted: data.muted === true,
+      savedAt: finite(data.savedAt, 0),
+    };
   } catch {
     return null;
   }
 }
 
+function getOfflineEarnings(saved: SavedState | null) {
+  if (!saved?.savedAt || saved.savedAt > Date.now()) return { seconds: 0, bits: 0, subs: 0 };
+  const seconds = Math.min(OFFLINE_CAP_SECONDS, Math.floor((Date.now() - saved.savedAt) / 1000));
+  if (seconds < 60) return { seconds: 0, bits: 0, subs: 0 };
+
+  let bitsPerSec = 0;
+  let subsPerMin = 0.25 * saved.maxUnlockedDay;
+  for (const upgrade of UPGRADES) {
+    const level = saved.upgradeLevels[upgrade.id] || 0;
+    bitsPerSec += (upgrade.bitsPerSec || 0) * level;
+    subsPerMin += (upgrade.subsPerMin || 0) * level;
+  }
+  return {
+    seconds,
+    bits: Math.floor(bitsPerSec * seconds * OFFLINE_EFFICIENCY * saved.prestigeMult),
+    subs: Math.floor(subsPerMin * seconds / 60 * OFFLINE_EFFICIENCY * saved.prestigeMult),
+  };
+}
+
 export function App() {
   const initial = useMemo(() => loadSavedState(), []);
+  const offlineEarnings = useMemo(() => getOfflineEarnings(initial), [initial]);
 
   const [lang, setLang] = useState<Language>(initial?.lang || 'ru');
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(initial?.muted ?? false);
 
-  const [bits, setBits] = useState<number>(initial?.bits ?? 0);
-  const [subs, setSubs] = useState<number>(initial?.subs ?? 0);
+  const [bits, setBits] = useState<number>((initial?.bits ?? 0) + offlineEarnings.bits);
+  const [subs, setSubs] = useState<number>((initial?.subs ?? 0) + offlineEarnings.subs);
+  const [offlineNotice, setOfflineNotice] = useState(
+    offlineEarnings.seconds > 0 && (offlineEarnings.bits > 0 || offlineEarnings.subs > 0)
+  );
   const [currentDay, setCurrentDay] = useState<number>(initial?.currentDay ?? 1);
   const [maxUnlockedDay, setMaxUnlockedDay] = useState<number>(initial?.maxUnlockedDay ?? 1);
   const [corruption, setCorruption] = useState<number>(initial?.corruption ?? 0);
@@ -92,7 +140,15 @@ export function App() {
 
   const lastTapAtRef = useRef<number>(0);
   const speechTimeoutRef = useRef<number | null>(null);
+  const donationTimeoutRef = useRef<number | null>(null);
   const subFractionRef = useRef<number>(0);
+  const hypeTrainSecRef = useRef(hypeTrainSec);
+  hypeTrainSecRef.current = hypeTrainSec;
+  const latestSaveRef = useRef<SavedState | null>(null);
+  latestSaveRef.current = {
+    bits, subs, currentDay, maxUnlockedDay, corruption, prestigeMult, upgradeLevels, lang, muted,
+    savedAt: Date.now(),
+  };
 
   const stage: DayStage = useMemo(
     () => DAY_STAGES.find((d) => d.day === currentDay) || DAY_STAGES[0],
@@ -155,6 +211,15 @@ export function App() {
     });
   }, []);
 
+  useEffect(() => {
+    soundEngine.setMuted(muted);
+  }, [muted]);
+
+  useEffect(() => () => {
+    if (speechTimeoutRef.current) window.clearTimeout(speechTimeoutRef.current);
+    if (donationTimeoutRef.current) window.clearTimeout(donationTimeoutRef.current);
+  }, []);
+
   // Show intro bubble when day changes
   useEffect(() => {
     showStreamerLine(stage.streamerIntro[lang], 4800);
@@ -169,27 +234,30 @@ export function App() {
     }
   }, [currentDay]);
 
-  // Persist save to localStorage every 2.5s
+  // Persist periodically and immediately when hidden/closed. A latest-value ref
+  // keeps this timer stable while the fast game loop updates resource state.
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      const savePayload: SavedState = {
-        bits,
-        subs,
-        currentDay,
-        maxUnlockedDay,
-        corruption,
-        prestigeMult,
-        upgradeLevels,
-        lang,
-      };
+    const save = () => {
       try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(savePayload));
+        if (latestSaveRef.current) {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(latestSaveRef.current));
+        }
       } catch {
-        // ignore quota errors
+        // Ignore quota errors; the game remains playable for this session.
       }
-    }, 2500);
-    return () => window.clearInterval(timer);
-  }, [bits, subs, currentDay, maxUnlockedDay, corruption, prestigeMult, upgradeLevels, lang]);
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') save();
+    };
+    const timer = window.setInterval(save, 2500);
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
 
   // Main 200ms Game Loop (Passive income, Hype Train, Combo decay, Cooldowns, Whale Quest timer)
   useEffect(() => {
@@ -254,8 +322,10 @@ export function App() {
       setStreamUptimeSec((s) => s + 1);
       setViewerJitter(Math.floor((Math.random() - 0.45) * Math.max(4, stage.viewerBase * 0.06)));
 
-      // Ambient Twitch chat messages (faster during Hype Train!)
-      const chatProb = hypeTrainSec > 0 ? 0.92 : 0.58;
+      // Ambient Twitch chat messages (faster during Hype Train!). Read the ref so
+      // the one-second event loop does not restart on every 200ms countdown tick.
+      const hypeActive = hypeTrainSecRef.current > 0;
+      const chatProb = hypeActive ? 0.92 : 0.58;
       if (Math.random() < chatProb) {
         const lineObj = stage.chatPool[Math.floor(Math.random() * stage.chatPool.length)];
         const user = CHAT_USERNAMES[Math.floor(Math.random() * CHAT_USERNAMES.length)];
@@ -268,7 +338,7 @@ export function App() {
           username: user,
           color,
           badges,
-          text: hypeTrainSec > 0 && Math.random() < 0.45 ? 'HYPE BOOBA HYPE 🔥🔥' : lineObj[lang],
+          text: hypeActive && Math.random() < 0.45 ? 'HYPE BOOBA HYPE 🔥🔥' : lineObj[lang],
         });
       }
 
@@ -283,7 +353,11 @@ export function App() {
           amount: scaledAmt,
           msg: don.msg[lang],
         });
-        setTimeout(() => setDonationAlert(null), 3500);
+        if (donationTimeoutRef.current) window.clearTimeout(donationTimeoutRef.current);
+        donationTimeoutRef.current = window.setTimeout(() => {
+          setDonationAlert(null);
+          donationTimeoutRef.current = null;
+        }, 3500);
         pushChatMessage({
           username: don.user,
           color: '#ffcf70',
@@ -314,7 +388,7 @@ export function App() {
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [stage, lang, hypeTrainSec, prestigeMult, economy.bitsPerClick, pushChatMessage]);
+  }, [stage, lang, prestigeMult, economy.bitsPerClick, pushChatMessage]);
 
   // Handle Tapping Streamer / Specific Physics Zone
   const handleTapStage = useCallback(
@@ -600,6 +674,23 @@ export function App() {
         onOpenGallery={() => setGalleryOpen(true)}
         onResetSave={handleResetSave}
       />
+
+      {offlineNotice && (
+        <div className="shrink-0 px-4 py-2 flex items-center justify-between gap-3 bg-[#24172d] border-b border-[#9147ff]/40 text-xs sm:text-sm">
+          <p className="text-[#efeff1]">
+            {lang === 'ru'
+              ? `Пока тебя не было, канал заработал +${formatCompact(offlineEarnings.bits)} битсов и +${formatCompact(offlineEarnings.subs)} сабов (до 8 часов).`
+              : `While you were away, your channel earned +${formatCompact(offlineEarnings.bits)} Bits and +${formatCompact(offlineEarnings.subs)} Subs (up to 8 hours).`}
+          </p>
+          <button
+            type="button"
+            onClick={() => setOfflineNotice(false)}
+            className="shrink-0 rounded px-2 py-1 font-bold text-[#bf94ff] hover:bg-white/10"
+          >
+            {lang === 'ru' ? 'Понятно' : 'Got it'}
+          </button>
+        </div>
+      )}
 
       {/* Main Twitch Layout: Left = Video Stage + Below-Fold Shop | Right = Live Stream Chat */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">

@@ -20,3 +20,21 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #46464f;
 }
+
+/* Keep keyboard focus visible against the dark stream UI. */
+:focus-visible {
+  outline: 2px solid #bf94ff;
+  outline-offset: 2px;
+}
+
+/* Respect system motion preferences without changing game functionality. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
