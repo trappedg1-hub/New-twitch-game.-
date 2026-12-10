@@ -1,0 +1,6 @@
+node_modules/
+.tmp-test/
+*.png
+!assets/*.png
+.DS_Store
+.vercel

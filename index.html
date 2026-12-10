@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>CHAT RAIDS — the Twitch chat boss game</title>
+<meta name="description" content="A live boss raid where every Twitch chat message becomes an attack. No install, no server, no token required." />
+<meta name="theme-color" content="#06040c" />
+<meta property="og:title" content="CHAT RAIDS" />
+<meta property="og:description" content="Your Twitch chat is the army. Every message is a swing. Beat four bosses." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2306040c'/%3E%3Cpath d='M50 12 L78 46 L64 88 L36 88 L22 46 Z' fill='%23a684ff'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="preconnect" href="https://irc-ws.chat.twitch.tv" crossorigin />
+</head>
+<body>
+<canvas id="game" aria-label="Boss raid arena"></canvas>
+
+<header class="topbar">
+  <div class="brand"><i class="dot"></i><span class="txt">CHAT RAIDS</span></div>
+  <div class="pill" id="chanPill"><span>#</span><b id="chanName">demo</b></div>
+  <div class="pill" id="statusPill"><span class="long">status</span><b id="statusText">demo mode</b></div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="feedBtn" title="Toggle chat feed (F)">▤</button>
+  <button class="icon-btn" id="soundBtn" title="Toggle sound (M)">🔇</button>
+  <button class="icon-btn" id="fsBtn" title="Fullscreen (V)">⛶</button>
+  <button class="icon-btn" id="cfgBtn" title="Settings">⚙</button>
+</header>
+
+<aside class="panel stats" id="stats">
+  <div class="stat"><div class="v" id="stPlayers">0</div><div class="l">raiders</div></div>
+  <div class="stat"><div class="v" id="stDmg">0</div><div class="l">total dmg</div></div>
+  <div class="stat"><div class="v" id="stHits">0</div><div class="l">attacks</div></div>
+</aside>
+
+<aside class="panel" id="feed">
+  <div class="head">raid feed</div>
+  <div id="feedlog"></div>
+</aside>
+
+<div id="toast"></div>
+
+<div id="setup">
+  <div class="card">
+    <h1>CHAT RAIDS</h1>
+    <p class="sub">
+      Your Twitch chat is the army. Every message a viewer sends fires a shot at the boss.
+      No install, no server, no token — it reads public chat straight from the browser.
+    </p>
+
+    <label for="channel">Twitch channel</label>
+    <div class="field">
+      <span class="pre">#</span>
+      <input id="channel" type="text" placeholder="your_channel" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    </div>
+
+    <div class="row2">
+      <button class="btn" id="startBtn">Launch raid</button>
+      <button class="btn ghost" id="demoBtn">Watch demo</button>
+    </div>
+
+    <details class="advanced">
+      <summary>OAuth token (only if anonymous chat is blocked)</summary>
+      <div class="field">
+        <label for="token">token</label>
+        <input id="token" type="password" placeholder="optional — oauth:xxxxx" autocomplete="off" spellcheck="false" />
+      </div>
+      <p class="hint">
+        Anonymous read-only mode works for most channels. Some channels with follower-only or
+        verified-only chat reject it — paste a chat OAuth token there. It stays in this tab.
+      </p>
+    </details>
+
+    <p class="hint">
+      Anyone can test it right now: the demo runs simulated viewers so you can see the game before going live.
+    </p>
+
+    <div class="commands">
+      <div><b>any message</b><span>attack</span></div>
+      <div><b>!join</b><span>enlist</span></div>
+      <div><b>!heal</b><span>25 coins · +45 hp</span></div>
+      <div><b>!shield</b><span>40 coins · 12s block</span></div>
+      <div><b>!rage</b><span>60 coins · 2× dmg</span></div>
+      <div><b>!buy</b><span>next weapon</span></div>
+      <div><b>!gear</b><span>your stats</span></div>
+      <div><b>!top</b><span>leaderboard</span></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

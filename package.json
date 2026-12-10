@@ -1,0 +1,15 @@
+{
+  "name": "chat-raids",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A live Twitch boss raid where every chat message is an attack. Static, client-side, no token required.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "keywords": ["twitch", "game", "chat", "canvas", "raid"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
