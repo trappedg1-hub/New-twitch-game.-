@@ -58,6 +58,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
 
   const subProgressPct = Math.min(100, (subs / stage.subGoalTargetSubs) * 100);
   const corruptionPct = Math.min(100, corruption);
+  const showFeetForwardPose = stage.day === 1 && corruptionPct >= 90;
 
   const handlePointerDown = (
     e: React.PointerEvent<HTMLDivElement>,
@@ -106,13 +107,15 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
       }`}
       style={{ touchAction: 'manipulation' }}
     >
-      {/* LAYER 0: Room background — fixed webcam perspective */}
-      <img
-        src={stage.roomBg}
-        alt=""
-        draggable={false}
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-      />
+      {/* LAYER 0: Room background — replaced by a self-contained CG when Day 1 switches to the feet-forward pose */}
+      {!showFeetForwardPose && (
+        <img
+          src={stage.roomBg}
+          alt=""
+          draggable={false}
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        />
+      )}
 
       {/* LAYER 1: Alisha + chair as one cutout. Stage her behind the desk, with face/torso close to webcam. */}
       <div
@@ -120,17 +123,27 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
         style={{ transformOrigin: `${tapOrigin.x}% ${tapOrigin.y}%` }}
       >
         {stage.day === 1 ? (
-          <img
-            src="/assets/heroine/day01_alisha_newcanon_trim.webp"
-            alt="Alisha, shy on her first stream"
-            draggable={false}
-            className="absolute left-1/2 top-0 h-[96%] w-auto max-w-none object-contain will-change-transform"
-            style={{
-              transform: `translateX(-50%) scale(${corruptionPct < 75 ? 1.4 : 1}) ${getSceneTransform()}`,
-              transformOrigin: '50% 0%',
-              transition: 'transform 500ms ease-out',
-            }}
-          />
+          showFeetForwardPose ? (
+            <img
+              src="/assets/scenes/day01_feet_pose.webp"
+              alt="Alisha playfully posing with socked feet toward the webcam"
+              draggable={false}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-150 ease-out"
+              style={{ transform: getSceneTransform(), transformOrigin: `${tapOrigin.x}% ${tapOrigin.y}%` }}
+            />
+          ) : (
+            <img
+              src="/assets/heroine/day01_alisha_curvier_trim.webp"
+              alt="Alisha, shy on her first stream"
+              draggable={false}
+              className="absolute left-1/2 top-0 h-[96%] w-auto max-w-none object-contain will-change-transform"
+              style={{
+                transform: `translateX(-50%) scale(${corruptionPct < 75 ? 1.4 : 1}) ${getSceneTransform()}`,
+                transformOrigin: '50% 0%',
+                transition: 'transform 500ms ease-out',
+              }}
+            />
+          )
         ) : (
           <picture>
             <source srcSet={stage.image} type="image/webp" />
@@ -155,7 +168,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
       </div>
 
       {/* LAYER 1.5: Foreground desk lip from the room plate; keeps Alisha's shoes/legs behind the desk edge */}
-      {stage.day === 1 && (
+      {stage.day === 1 && !showFeetForwardPose && (
         <img
           src="/assets/rooms/canon_desk_foreground.webp"
           alt=""
@@ -192,15 +205,26 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
       {/* Interactive Physics Hit-Zones (Head / Chest / Hips) */}
       {stage.hitZones.map((zone) => {
         const isQuestTarget = whaleQuest && whaleQuest.targetZone === zone.id;
+        const activeZone = showFeetForwardPose && zone.id === 'hips'
+          ? {
+              ...zone,
+              label: { ru: 'Тап по носочкам', en: 'Tap Socks' },
+              bounds: { top: 38, left: 0, width: 100, height: 62 },
+              reactions: [
+                { ru: 'Ой! Носочки прямо у вебки! 😳', en: 'Eep! My socks are right by the webcam! 😳' },
+                { ru: 'Чат, вы теперь только на ножки и смотрите? 🙈', en: 'Chat, are you only looking at my feet now? 🙈' },
+              ],
+            }
+          : zone;
         return (
           <div
             key={zone.id}
-            onPointerDown={(e) => handlePointerDown(e, zone)}
+            onPointerDown={(e) => handlePointerDown(e, activeZone)}
             style={{
-              top: `${zone.bounds.top}%`,
-              left: `${zone.bounds.left}%`,
-              width: `${zone.bounds.width}%`,
-              height: `${zone.bounds.height}%`,
+              top: `${activeZone.bounds.top}%`,
+              left: `${activeZone.bounds.left}%`,
+              width: `${activeZone.bounds.width}%`,
+              height: `${activeZone.bounds.height}%`,
             }}
             className={`absolute z-10 rounded-2xl transition-all duration-150 group ${
               showHitboxes || isQuestTarget
@@ -210,7 +234,7 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
           >
             {(showHitboxes || isQuestTarget) && (
               <span className="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap bg-black/85 text-[#ff85b8] border border-[#ff388c]/60 px-2 py-0.5 rounded text-[10px] font-bold pointer-events-none">
-                {zone.emoji} {zone.label[lang]}
+                {zone.emoji} {activeZone.label[lang]}
               </span>
             )}
           </div>
