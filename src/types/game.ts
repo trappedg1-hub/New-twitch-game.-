@@ -20,6 +20,9 @@ export interface DayStage {
   day: number;
   image: string;
   fallbackImage: string;
+  roomBg: string;
+  chairAsset?: string;
+  foregroundRig?: string;
   avatar: string;
   category: LocalizedText;
   tags: LocalizedText[];

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Lock, Play, Sparkles, X } from 'lucide-react';
 import { DAY_STAGES } from '../data/gameContent';
 import { DayStage, Language } from '../types/game';
@@ -20,19 +20,84 @@ export const PoseGalleryModal: React.FC<PoseGalleryModalProps> = ({
   currentDay,
   onSelectDay,
 }) => {
+  const [modalTab, setModalTab] = useState<'poses' | 'assets'>('poses');
+
   if (!open) return null;
+
+  const ROOM_ITEMS = [
+    {
+      img: '/assets/rooms/room_tier1_cis.webp',
+      title: lang === 'ru' ? 'Комната Ур. 1: СНГ Хрущёвка' : 'Room Tier 1: CIS Bedroom',
+      desc: lang === 'ru' ? 'Бабушкин ковёр, старый шкаф, чугунная батарея' : 'Vintage wallpaper, wall rug, radiator',
+      unlock: 1,
+    },
+    {
+      img: '/assets/rooms/room_tier2_rgb.webp',
+      title: lang === 'ru' ? 'Комната Ур. 2: Неон + Гирлянды' : 'Room Tier 2: RGB Stream Setup',
+      desc: lang === 'ru' ? 'Розово-бирюзовый LED-свет, неоновое сердце' : 'Pink/cyan LED strips & fairy lights',
+      unlock: 5,
+    },
+    {
+      img: '/assets/rooms/room_tier3_vip.webp',
+      title: lang === 'ru' ? 'Комната Ур. 3: After Dark Студия' : 'Room Tier 3: After Dark Studio',
+      desc: lang === 'ru' ? 'RTX-ПК, StreamDeck, неоновый зайка' : 'Custom RGB PC rig & moody magenta glow',
+      unlock: 7,
+    },
+    {
+      img: '/assets/rooms/room_tier4_bed.webp',
+      title: lang === 'ru' ? 'Комната Ур. 4: Шёлковая VIP-кровать' : 'Room Tier 4: Silk VIP Bed',
+      desc: lang === 'ru' ? 'Атласные подушки у ковра с гирляндами' : 'Crimson satin pillows & private cam angle',
+      unlock: 9,
+    },
+  ];
+
+  const FURNITURE_ITEMS = [
+    {
+      img: '/assets/furniture/chair_old_office.webp',
+      title: lang === 'ru' ? 'Потёртый офисный стул' : 'Worn Office Chair',
+      unlock: 1,
+    },
+    {
+      img: '/assets/furniture/chair_pink_gamer.webp',
+      title: lang === 'ru' ? 'Розовое кресло с ушками' : 'Pink Neko Gaming Chair',
+      unlock: 5,
+    },
+    {
+      img: '/assets/furniture/pool_hottub.webp',
+      title: lang === 'ru' ? 'Надувной Hot-Tub бассейн' : 'Twitch Hot-Tub Pool',
+      unlock: 6,
+    },
+    {
+      img: '/assets/furniture/desk_asmr_rig.webp',
+      title: lang === 'ru' ? 'ASMR-микрофон + StreamDeck' : 'ASMR Boom Mic + StreamDeck',
+      unlock: 4,
+    },
+  ];
 
   return (
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
       <div className="bg-[#18181b] border border-[#3a3a44] rounded-xl max-w-5xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-        <div className="px-5 py-3.5 border-b border-[#2f2f35] flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="px-5 py-3.5 border-b border-[#2f2f35] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
             <Sparkles className="w-5 h-5 text-[#ff388c]" />
-            <h2 className="font-extrabold text-base sm:text-lg text-white">
-              {lang === 'ru'
-                ? `Архив Саб-Голов и Поз Алиши (${maxUnlockedDay}/10 открыто)`
-                : `Alisha's Sub-Goal Pose Archive (${maxUnlockedDay}/10 Unlocked)`}
-            </h2>
+            <div className="flex items-center gap-1 bg-[#0e0e10] p-1 rounded-lg">
+              <button
+                onClick={() => setModalTab('poses')}
+                className={`px-3 py-1 rounded text-xs font-extrabold transition-colors ${
+                  modalTab === 'poses' ? 'bg-[#9147ff] text-white' : 'text-[#adadb8] hover:text-white'
+                }`}
+              >
+                {lang === 'ru' ? `Позы Дней 1–10 (${maxUnlockedDay}/10)` : `Poses (${maxUnlockedDay}/10)`}
+              </button>
+              <button
+                onClick={() => setModalTab('assets')}
+                className={`px-3 py-1 rounded text-xs font-extrabold transition-colors ${
+                  modalTab === 'assets' ? 'bg-[#ff388c] text-white' : 'text-[#adadb8] hover:text-white'
+                }`}
+              >
+                {lang === 'ru' ? '🪑 Комнаты, Стулья & Эмоуты' : '🪑 Rooms, Chairs & Emotes'}
+              </button>
+            </div>
           </div>
           <button
             onClick={onClose}
@@ -42,6 +107,54 @@ export const PoseGalleryModal: React.FC<PoseGalleryModalProps> = ({
           </button>
         </div>
 
+        {modalTab === 'assets' ? (
+          <div className="p-4 overflow-y-auto space-y-5">
+            <div>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#bf94ff] mb-2.5">
+                {lang === 'ru' ? 'Этап 1: Чистые фоны комнат (4 тира)' : 'Stage 1: Room Background Plates'}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {ROOM_ITEMS.map((r, idx) => (
+                  <div key={idx} className="bg-[#1f1f24] border border-[#32323c] rounded-lg overflow-hidden">
+                    <img src={r.img} alt={r.title} className="w-full aspect-video object-cover" />
+                    <div className="p-2.5">
+                      <div className="text-xs font-bold text-white">{r.title}</div>
+                      <div className="text-[11px] text-[#adadb8] mt-0.5">{r.desc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#ff85b8] mb-2.5">
+                {lang === 'ru' ? 'Этап 2: Стулья, Бассейн и Стрим-оборудование (Прозрачный слой)' : 'Stage 2: Chairs & Stream Rig Sprites'}
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {FURNITURE_ITEMS.map((f, idx) => (
+                  <div key={idx} className="bg-[#121216] border border-[#32323c] rounded-lg p-3 flex flex-col items-center">
+                    <img src={f.img} alt={f.title} className="h-28 object-contain drop-shadow-[0_4px_12px_rgba(145,71,255,0.35)]" />
+                    <div className="text-xs font-bold text-white text-center mt-2">{f.title}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#ffcf70] mb-2.5">
+                {lang === 'ru' ? 'Этап 4: Набор кастомных Twitch-смайликов Алиши' : 'Stage 4: Custom Channel Sub Emotes'}
+              </h3>
+              <div className="flex flex-wrap gap-3">
+                {(['booba', 'shy', 'hype', 'love', 'rich'] as const).map((code) => (
+                  <div key={code} className="bg-[#1f1f24] border border-[#32323c] rounded-lg px-4 py-2.5 flex items-center gap-2.5">
+                    <img src={`/assets/emotes/${code}.png`} alt={code} className="w-10 h-10 object-contain" />
+                    <span className="text-xs font-black uppercase text-white">{code}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
         <div className="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {DAY_STAGES.map((s) => {
             const unlocked = s.day <= maxUnlockedDay;
@@ -119,6 +232,7 @@ export const PoseGalleryModal: React.FC<PoseGalleryModalProps> = ({
             );
           })}
         </div>
+        )}
       </div>
     </div>
   );

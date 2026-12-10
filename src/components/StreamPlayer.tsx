@@ -106,9 +106,17 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
       }`}
       style={{ touchAction: 'manipulation' }}
     >
-      {/* Main Semi-Realistic Manhwa Streamer Feed */}
+      {/* LAYER 0: Empty Room Background Plate (prevents black borders on spring jiggle + transitions) */}
+      <img
+        src={stage.roomBg}
+        alt=""
+        draggable={false}
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-90 scale-105 blur-[1px]"
+      />
+
+      {/* LAYER 1: Main Semi-Realistic Manhwa Streamer Feed */}
       <div
-        className="w-full h-full will-change-transform animate-breathe"
+        className="relative w-full h-full will-change-transform animate-breathe"
         style={{
           transformOrigin: `${tapOrigin.x}% ${tapOrigin.y}%`,
         }}
@@ -133,6 +141,16 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
           />
         </picture>
       </div>
+
+      {/* LAYER 2: Foreground OBS ASMR Desk Rig (Studio Mic + RGB StreamDeck when bought/unlocked) */}
+      {(ownedPropIds.includes('asmr_mic') && stage.day !== 6 && stage.day !== 9 && stage.day !== 7) && (
+        <img
+          src="/assets/furniture/desk_asmr_rig.webp"
+          alt="ASMR Desk Rig"
+          draggable={false}
+          className="absolute bottom-8 right-0 w-[44%] max-w-[340px] object-contain pointer-events-none z-15 drop-shadow-[0_6px_18px_rgba(0,0,0,0.8)] opacity-95"
+        />
+      )}
 
       {/* Subtle Blush / Arousal Pink Vignette as Corruption grows */}
       <div
@@ -290,20 +308,13 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
         </div>
       )}
 
-      {/* DIEGETIC OBS PROPS OVERLAYS (Bought in Shop: Ring Light, Studio Mic, VIP Crown) */}
+      {/* DIEGETIC OBS PROPS OVERLAYS (Bought in Shop: Ring Light,VIP Crown) */}
       <div className="absolute bottom-24 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
         {ownedPropIds.includes('ring_light') && (
           <img
             src="/assets/props/ring_light.png"
             alt="Ring Light"
             className="w-10 h-10 sm:w-12 sm:h-12 object-contain drop-shadow-[0_0_10px_rgba(255,56,140,0.7)]"
-          />
-        )}
-        {ownedPropIds.includes('asmr_mic') && (
-          <img
-            src="/assets/props/studio_mic.png"
-            alt="Studio Mic"
-            className="w-10 h-10 sm:w-12 sm:h-12 object-contain drop-shadow-[0_0_10px_rgba(145,71,255,0.7)]"
           />
         )}
         {ownedPropIds.includes('vip_telegram') && (

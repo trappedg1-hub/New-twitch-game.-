@@ -21,10 +21,12 @@ const EMOTE_MAP: Record<string, string> = {
   BOOBA: '/assets/emotes/booba.png',
   SHY: '/assets/emotes/shy.png',
   HYPE: '/assets/emotes/hype.png',
+  LOVE: '/assets/emotes/love.png',
+  RICH: '/assets/emotes/rich.png',
 };
 
 function renderMessageWithEmotes(text: string) {
-  const parts = text.split(/\b(BOOBA|SHY|HYPE)\b/g);
+  const parts = text.split(/\b(BOOBA|SHY|HYPE|LOVE|RICH)\b/g);
   return parts.map((part, i) => {
     if (EMOTE_MAP[part]) {
       return (
@@ -219,13 +221,13 @@ export const TwitchChat: React.FC<TwitchChatProps> = ({
 
       {/* Chat Input Box + Quick Emote Bar */}
       <form onSubmit={handleSend} className="p-2.5 border-t border-[#2f2f35] bg-[#18181b] shrink-0">
-        <div className="flex items-center gap-1.5 mb-1.5">
-          {(['BOOBA', 'SHY', 'HYPE'] as const).map((code) => (
+        <div className="flex items-center gap-1 mb-1.5 flex-wrap">
+          {(['BOOBA', 'SHY', 'HYPE', 'LOVE', 'RICH'] as const).map((code) => (
             <button
               key={code}
               type="button"
               onClick={() => onSendUserMessage(`${code} ${code} 🔥`)}
-              className="flex items-center gap-1 bg-[#26262c] hover:bg-[#33333d] px-2 py-0.5 rounded text-[11px] font-bold text-[#efeff1] transition-colors"
+              className="flex items-center gap-1 bg-[#26262c] hover:bg-[#33333d] px-1.5 py-0.5 rounded text-[10px] font-bold text-[#efeff1] transition-colors"
             >
               <img src={EMOTE_MAP[code]} alt={code} className="w-4 h-4 object-contain" />
               <span>{code}</span>

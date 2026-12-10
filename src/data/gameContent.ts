@@ -11,6 +11,8 @@ export const DAY_STAGES: DayStage[] = [
     day: 1,
     image: '/assets/scenes/day01.webp',
     fallbackImage: '/assets/scenes/day01.png',
+    roomBg: '/assets/rooms/room_tier1_cis.webp',
+    chairAsset: '/assets/furniture/chair_old_office.webp',
     avatar: '/assets/ui/avatar_shy.png',
     category: { ru: 'Общение (Just Chatting)', en: 'Just Chatting' },
     tags: [
@@ -112,6 +114,8 @@ export const DAY_STAGES: DayStage[] = [
     day: 2,
     image: '/assets/scenes/day02.webp',
     fallbackImage: '/assets/scenes/day02.png',
+    roomBg: '/assets/rooms/room_tier1_cis.webp',
+    chairAsset: '/assets/furniture/chair_old_office.webp',
     avatar: '/assets/ui/avatar_shy.png',
     category: { ru: 'Общение (Just Chatting)', en: 'Just Chatting' },
     tags: [
@@ -199,6 +203,8 @@ export const DAY_STAGES: DayStage[] = [
     day: 3,
     image: '/assets/scenes/day03.webp',
     fallbackImage: '/assets/scenes/day03.png',
+    roomBg: '/assets/rooms/room_tier1_cis.webp',
+    chairAsset: '/assets/furniture/chair_old_office.webp',
     avatar: '/assets/ui/avatar_shy.png',
     category: { ru: 'Общение (Just Chatting)', en: 'Just Chatting' },
     tags: [
@@ -285,6 +291,8 @@ export const DAY_STAGES: DayStage[] = [
     day: 4,
     image: '/assets/scenes/day04.webp',
     fallbackImage: '/assets/scenes/day04.png',
+    roomBg: '/assets/rooms/room_tier1_cis.webp',
+    chairAsset: '/assets/furniture/chair_old_office.webp',
     avatar: '/assets/ui/avatar.png',
     category: { ru: 'Фитнес и Растяжка', en: 'Fitness & Health' },
     tags: [
@@ -371,6 +379,8 @@ export const DAY_STAGES: DayStage[] = [
     day: 5,
     image: '/assets/scenes/day05.webp',
     fallbackImage: '/assets/scenes/day05.png',
+    roomBg: '/assets/rooms/room_tier2_rgb.webp',
+    chairAsset: '/assets/furniture/chair_pink_gamer.webp',
     avatar: '/assets/ui/avatar.png',
     category: { ru: 'Косплей / IRL', en: 'Cosplay & Roleplay' },
     tags: [
@@ -455,6 +465,8 @@ export const DAY_STAGES: DayStage[] = [
     day: 6,
     image: '/assets/scenes/day06.webp',
     fallbackImage: '/assets/scenes/day06.png',
+    roomBg: '/assets/rooms/room_tier2_rgb.webp',
+    chairAsset: '/assets/furniture/pool_hottub.webp',
     avatar: '/assets/ui/avatar.png',
     category: { ru: 'Бассейны, Пляжи и Джакузи', en: 'Pools, Hot Tubs, and Beaches' },
     tags: [
@@ -539,6 +551,9 @@ export const DAY_STAGES: DayStage[] = [
     day: 7,
     image: '/assets/scenes/day07.webp',
     fallbackImage: '/assets/scenes/day07.png',
+    roomBg: '/assets/rooms/room_tier3_vip.webp',
+    chairAsset: '/assets/furniture/chair_pink_gamer.webp',
+    foregroundRig: '/assets/furniture/desk_asmr_rig.webp',
     avatar: '/assets/ui/avatar_vip.png',
     category: { ru: 'ASMR / Ночной эфир', en: 'ASMR' },
     tags: [
@@ -622,6 +637,8 @@ export const DAY_STAGES: DayStage[] = [
     day: 8,
     image: '/assets/scenes/day08.webp',
     fallbackImage: '/assets/scenes/day08.png',
+    roomBg: '/assets/rooms/room_tier3_vip.webp',
+    chairAsset: '/assets/furniture/chair_pink_gamer.webp',
     avatar: '/assets/ui/avatar_vip.png',
     category: { ru: 'After Dark VIP (18+)', en: 'After Dark VIP (18+)' },
     tags: [
@@ -705,6 +722,7 @@ export const DAY_STAGES: DayStage[] = [
     day: 9,
     image: '/assets/scenes/day09.webp',
     fallbackImage: '/assets/scenes/day09.png',
+    roomBg: '/assets/rooms/room_tier4_bed.webp',
     avatar: '/assets/ui/avatar_vip.png',
     category: { ru: 'Приватная спальня VIP', en: 'VIP Private Bedroom' },
     tags: [
@@ -788,6 +806,9 @@ export const DAY_STAGES: DayStage[] = [
     day: 10,
     image: '/assets/scenes/day10.webp',
     fallbackImage: '/assets/scenes/day10.png',
+    roomBg: '/assets/rooms/room_tier3_vip.webp',
+    chairAsset: '/assets/furniture/chair_pink_gamer.webp',
+    foregroundRig: '/assets/furniture/desk_asmr_rig.webp',
     avatar: '/assets/ui/avatar_vip.png',
     category: { ru: 'ТОП #1 МИРА • VIP QUEEN', en: 'TOP #1 GLOBAL • VIP QUEEN' },
     tags: [
@@ -872,10 +893,11 @@ export const DAY_STAGES: DayStage[] = [
 export const UPGRADES: UpgradeItem[] = [
   {
     id: 'webcam_hd',
-    icon: '📷',
-    category: 'stream',
-    name: { ru: 'Вебка Logitech 1080p', en: '1080p HD Webcam' },
-    description: { ru: 'Чёткая картинка веснушек и форм: +3 Битса за клик', en: 'Crisp view of freckles & curves: +3 Bits/tap' },
+    icon: '🪑',
+    propImage: '/assets/furniture/chair_old_office.webp',
+    category: 'room',
+    name: { ru: 'Смазать старый стул + 1080p вебка', en: 'Fix Old Chair & 1080p Webcam' },
+    description: { ru: 'Стул не скрипит, чёткая картинка: +3 Битса за клик', en: 'Crisp view of freckles & curves: +3 Bits/tap' },
     baseCost: 25,
     costScale: 1.48,
     unlockDay: 1,
@@ -921,8 +943,9 @@ export const UPGRADES: UpgradeItem[] = [
   {
     id: 'pink_chair',
     icon: '🪑',
+    propImage: '/assets/furniture/chair_pink_gamer.webp',
     category: 'room',
-    name: { ru: 'Розовое стримерское кресло', en: 'Pink Gaming Chair' },
+    name: { ru: 'Розовое кресло с ушками', en: 'Pink Neko Gaming Chair' },
     description: { ru: 'Удобно закидывать ножки: +65 Битсов/клик и +3 Саба/мин', en: 'Comfy leg poses: +65 Bits/tap & +3 Subs/min' },
     baseCost: 1600,
     costScale: 1.58,
@@ -933,9 +956,9 @@ export const UPGRADES: UpgradeItem[] = [
   {
     id: 'asmr_mic',
     icon: '🎙️',
-    propImage: '/assets/props/studio_mic.png',
+    propImage: '/assets/furniture/desk_asmr_rig.webp',
     category: 'stream',
-    name: { ru: 'Бинауральный ASMR-микрофон', en: 'Binaural ASMR Studio Mic' },
+    name: { ru: 'ASMR-стойка + StreamDeck', en: 'Binaural ASMR Desk Rig' },
     description: { ru: 'Каждый вздох монетизируется: +190 Битсов/сек и +8 Сабов/мин', en: 'Monetize every gasp: +190 Bits/s & +8 Subs/min' },
     baseCost: 5400,
     costScale: 1.6,
@@ -946,6 +969,7 @@ export const UPGRADES: UpgradeItem[] = [
   {
     id: 'inflatable_pool',
     icon: '🛟',
+    propImage: '/assets/furniture/pool_hottub.webp',
     category: 'room',
     name: { ru: 'Надувной бассейн и уточки', en: 'Hot-Tub Pool & Duckies' },
     description: { ru: 'Разрыв категории IRL: +380 Битсов/клик и +22 Саба/мин', en: 'Hot-tub meta explosion: +380 Bits/tap & +22 Subs/min' },
