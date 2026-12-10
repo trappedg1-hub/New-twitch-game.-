@@ -9,8 +9,8 @@ export const STREAMER_DISPLAY_NAME = {
 export const DAY_STAGES: DayStage[] = [
   {
     day: 1,
-    image: '/assets/scenes/day01_close_cam.webp',
-    fallbackImage: '/assets/scenes/day01_close_cam.webp',
+    image: '/assets/scenes/day01_newcanon.webp',
+    fallbackImage: '/assets/scenes/day01_newcanon.webp',
     roomBg: '/assets/rooms/canon_cis_room.webp',
     avatar: '/assets/ui/avatar_shy.png',
     category: { ru: 'Общение (Just Chatting)', en: 'Just Chatting' },

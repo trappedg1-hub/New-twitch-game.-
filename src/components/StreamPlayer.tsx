@@ -121,13 +121,14 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
       >
         {stage.day === 1 ? (
           <img
-            src="/assets/heroine/day01_shy_style_cutout.webp"
+            src="/assets/heroine/day01_alisha_newcanon_trim.webp"
             alt="Alisha, shy on her first stream"
             draggable={false}
-            className="absolute left-1/2 bottom-0 h-[96%] w-auto max-w-none object-contain transition-transform duration-100 ease-out"
+            className="absolute left-1/2 top-0 h-[96%] w-auto max-w-none object-contain will-change-transform"
             style={{
-              transform: `translateX(-50%) ${getSceneTransform()}`,
-              transformOrigin: '50% 50%',
+              transform: `translateX(-50%) scale(${corruptionPct < 75 ? 1.4 : 1}) ${getSceneTransform()}`,
+              transformOrigin: '50% 0%',
+              transition: 'transform 500ms ease-out',
             }}
           />
         ) : (
