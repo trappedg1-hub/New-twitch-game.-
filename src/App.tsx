@@ -126,6 +126,7 @@ export function App() {
     amount: number;
     msg: string;
   } | null>(null);
+  const [bonusDrop, setBonusDrop] = useState<{ id: number; x: number; y: number; timeLeft: number } | null>(null);
 
   const [whaleQuest, setWhaleQuest] = useState<
     (WhaleQuest & { progress: number; timeLeft: number }) | null
@@ -141,6 +142,7 @@ export function App() {
   const lastTapAtRef = useRef<number>(0);
   const speechTimeoutRef = useRef<number | null>(null);
   const donationTimeoutRef = useRef<number | null>(null);
+  const lastCollectedDropRef = useRef(0);
   const subFractionRef = useRef<number>(0);
   const hypeTrainSecRef = useRef(hypeTrainSec);
   hypeTrainSecRef.current = hypeTrainSec;
@@ -321,6 +323,20 @@ export function App() {
     const timer = window.setInterval(() => {
       setStreamUptimeSec((s) => s + 1);
       setViewerJitter(Math.floor((Math.random() - 0.45) * Math.max(4, stage.viewerBase * 0.06)));
+
+      // A short-lived collectible creates occasional high-value moments between taps.
+      setBonusDrop((drop) => {
+        if (drop) return drop.timeLeft <= 1 ? null : { ...drop, timeLeft: drop.timeLeft - 1 };
+        if (Math.random() < 0.012) {
+          return {
+            id: Date.now(),
+            x: 15 + Math.random() * 70,
+            y: 24 + Math.random() * 42,
+            timeLeft: 10,
+          };
+        }
+        return null;
+      });
 
       // Ambient Twitch chat messages (faster during Hype Train!). Read the ref so
       // the one-second event loop does not restart on every 200ms countdown tick.
@@ -514,6 +530,27 @@ export function App() {
     ]
   );
 
+  const handleCollectBonusDrop = useCallback(() => {
+    if (!bonusDrop || lastCollectedDropRef.current === bonusDrop.id) return;
+    lastCollectedDropRef.current = bonusDrop.id;
+    const rewardBits = Math.max(50, Math.round(economy.bitsPerClick * 40));
+    const rewardSubs = Math.max(1, Math.ceil(stage.subGoalTargetSubs * 0.01));
+    setBits((value) => value + rewardBits);
+    setSubs((value) => value + rewardSubs);
+    setCorruption((value) => Math.min(100, value + 2));
+    setBonusDrop(null);
+    soundEngine.playCash();
+    pushChatMessage({
+      username: 'Alisha',
+      color: '#ffcf70',
+      badges: ['mod'],
+      isSubEvent: true,
+      text: lang === 'ru'
+        ? `✨ Бонусный дроп пойман! +${formatCompact(rewardBits)} битсов и +${rewardSubs} саб.`
+        : `✨ Bonus drop collected! +${formatCompact(rewardBits)} Bits and +${rewardSubs} Sub.`,
+    });
+  }, [bonusDrop, economy.bitsPerClick, stage.subGoalTargetSubs, lang, pushChatMessage]);
+
   // Gift Subs directly with Bits
   const handleGiftSubs = (count: number) => {
     const totalCost = stage.giftSubCostBits * count;
@@ -557,7 +594,7 @@ export function App() {
   // Unlock Next Day / Execute Sub-Goal!
   const canUnlockNextDay =
     subs >= stage.subGoalTargetSubs &&
-    (currentDay < maxUnlockedDay || corruption >= 50 || currentDay === 10);
+    (currentDay < maxUnlockedDay || corruption >= stage.corruptionRequired);
 
   const handleTriggerSubGoal = () => {
     if (subs < stage.subGoalTargetSubs) return;
@@ -710,6 +747,8 @@ export function App() {
                 speechBubble={speechBubble}
                 donationAlert={donationAlert}
                 whaleQuest={whaleQuest}
+                bonusDrop={bonusDrop}
+                onCollectBonusDrop={handleCollectBonusDrop}
                 floatingTaps={floatingTaps}
                 ownedPropIds={ownedPropIds}
                 showHitboxes={showHitboxes}

@@ -12,7 +12,11 @@ The goal is to make the existing browser game feel like a cohesive, responsive p
 - [x] Persist language and mute preferences alongside progress.
 - [ ] Add focused automated tests for save migration, offline cap, economy math, and progression gates.
 
+## Genre-study notes
+A quick review of the public [NekoHearts README](https://github.com/rar4/NekoHearts) suggests genre patterns worth evaluating (not copying): time-limited bonus collectibles, clear combo/frenzy payoffs, daily goals, character reactions, and careful mobile preload/tap handling. This game already has combo, reactions, quests, and progression; a short-lived collectible has now been added as an original Bits/Sub reward beat. Evaluate the remaining patterns against Alisha's existing streamer fantasy before adopting them.
+
 ## Pass 2 — feel and economy
+- [x] Add an occasional expiring on-stream bonus collectible that rewards a deliberate tap and scales with click progression.
 - [ ] Tune the first 10 minutes: reduce dead time before the first meaningful upgrade and surface a clear next-best action.
 - [ ] Show compact progress toward the active sub-goal and explain what the next unlock changes.
 - [ ] Add satisfying, accessible feedback for purchases, unlocks, and milestone rewards; respect reduced-motion preferences.

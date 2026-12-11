@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, Flame, Gift, Heart, Sparkles, Trophy, Zap } from 'lucide-react';
+import { Diamond, Eye, Flame, Gift, Heart, Sparkles, Trophy, Zap } from 'lucide-react';
 import { DayStage, FloatingTap, HitZone, Language, WhaleQuest } from '../types/game';
 import { formatCompact, formatDuration } from '../lib/format';
 
@@ -15,6 +15,8 @@ interface StreamPlayerProps {
   speechBubble: string | null;
   donationAlert: { user: string; amount: number; msg: string } | null;
   whaleQuest: (WhaleQuest & { progress: number; timeLeft: number }) | null;
+  bonusDrop: { id: number; x: number; y: number; timeLeft: number } | null;
+  onCollectBonusDrop: () => void;
   floatingTaps: FloatingTap[];
   ownedPropIds: string[];
   showHitboxes: boolean;
@@ -40,6 +42,8 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
   speechBubble,
   donationAlert,
   whaleQuest,
+  bonusDrop,
+  onCollectBonusDrop,
   floatingTaps,
   ownedPropIds,
   showHitboxes,
@@ -113,6 +117,28 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
         draggable={false}
         className="absolute inset-0 w-full h-full object-cover pointer-events-none"
       />
+
+      {bonusDrop && (
+        <button
+          type="button"
+          aria-label={lang === 'ru' ? 'Собрать бонусный дроп' : 'Collect bonus drop'}
+          title={lang === 'ru' ? `Бонус исчезнет через ${bonusDrop.timeLeft} сек.` : `Bonus expires in ${bonusDrop.timeLeft}s`}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={onCollectBonusDrop}
+          style={{ left: `${bonusDrop.x}%`, top: `${bonusDrop.y}%` }}
+          className="absolute z-30 -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#fff2a8] via-[#ffcf70] to-[#ff8a00] text-[#48220a] border-2 border-white/90 shadow-[0_0_35px_rgba(255,207,112,0.9)] flex items-center justify-center animate-bounce hover:scale-110 transition-transform focus-visible:outline-white"
+        >
+          <span className="flex flex-col items-center leading-none">
+            <Diamond className="w-6 h-6 fill-current" />
+            <span className="text-[8px] font-black uppercase tracking-tight">
+              {lang === 'ru' ? 'БОНУС' : 'BONUS'}
+            </span>
+          </span>
+          <span className="absolute -bottom-2 -right-2 min-w-5 rounded-full bg-[#18181b] border border-[#ffcf70] px-1 py-0.5 text-[9px] font-black text-[#ffcf70]">
+            {bonusDrop.timeLeft}
+          </span>
+        </button>
+      )}
 
       {/* LAYER 1: Alisha + chair as one cutout. Stage her behind the desk, with face/torso close to webcam. */}
       <div
@@ -406,6 +432,13 @@ export const StreamPlayer: React.FC<StreamPlayerProps> = ({
                 style={{ width: `${subProgressPct}%` }}
               />
             </div>
+            {subs >= stage.subGoalTargetSubs && !canUnlockNextDay && (
+              <p className="mt-1 text-[10px] font-semibold text-[#ffcf70]">
+                {lang === 'ru'
+                  ? `Саб-гол собран — нужно ещё ${Math.max(0, stage.corruptionRequired - Math.floor(corruptionPct))}% раскрепощения.`
+                  : `Sub-goal reached — ${Math.max(0, stage.corruptionRequired - Math.floor(corruptionPct))}% more boldness needed.`}
+              </p>
+            )}
           </div>
 
           {/* Shyness -> Lust / Uninhibited Meter */}
