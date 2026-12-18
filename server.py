@@ -34,6 +34,7 @@ def _load_env():
 
 _load_env()
 
+import clicker       # noqa: E402
 import db            # noqa: E402
 import game          # noqa: E402
 import twitch        # noqa: E402
@@ -138,6 +139,20 @@ def run_command(user, text):
     cmd, args = parts[0].lower(), parts[1:]
     uname = user["username"]
 
+    # ---- Sakura Harem Clicker ----
+    if cmd in ("click", "tap", "poke"):
+        r = clicker.do_click(user["id"])
+        if r["combo"] % 20 == 0 and r["combo"] > 0:  # combo milestone only (avoid chat spam)
+            return (f"🔥 @{uname} hit a x{r['multiplier']} COMBO ({r['combo']} clicks)! "
+                    f"Open /clicker to play 💗")
+        return None
+    if cmd == "harem":
+        st = clicker.get_state(user["id"])
+        cur = next((h for h in st["heroines"] if h["id"] == st["current_heroine"]), None)
+        return (f"💗 @{uname}: {st['hearts']:,} hearts · {cur['emoji']} {cur['name']} "
+                f"({cur['stage_name']}, {cur['outfit']}) · {st['auto_rate']}/s · "
+                f"{sum(1 for h in st['heroines'] if h['unlocked'])}/{len(st['heroines'])} heroines — play at /clicker")
+
     if cmd in ("bet", "predict"):
         if len(args) < 1:
             return f"@{uname} usage: !bet red|blue <amount|all>"
@@ -178,7 +193,7 @@ def run_command(user, text):
 
     if cmd == "help":
         return ("Commands: !bet red/blue <amount|all> • !points • !daily • "
-                "!top • !help — earn +10 pts/min just for watching!")
+                "!click 💗 !harem • !top • !help — earn +10 pts/min just for watching!")
 
     # ---- streamer controls (usable in chat too) ----
     if cmd in ("fight", "start", "open"):
@@ -242,6 +257,10 @@ def crowd_loop():
         if not user:
             continue
         engine.grant_passive(user["id"])
+        if rng.random() < 0.12:  # crowd member quietly playing the clicker
+            for _ in range(rng.randint(1, 4)):
+                clicker.do_click(user["id"])
+            continue
         snap_phase = engine.phase
         if snap_phase == "betting" and rng.random() < 0.55:
             side = rng.choice(["red", "blue", "red", "blue"])
@@ -330,6 +349,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path
         if path == "/":
             return self.serve_file(ROOT / "static" / "index.html")
+        if path == "/clicker":
+            return self.serve_file(ROOT / "static" / "clicker.html")
         if path.startswith("/static/"):
             rel = path[len("/static/"):]
             return self.serve_file(ROOT / "static" / rel)
@@ -351,6 +372,11 @@ class Handler(BaseHTTPRequestHandler):
             })
         if path == "/api/leaderboard":
             return self.send_json(db.leaderboard(25))
+        if path == "/api/clicker/state":
+            user = self.me()
+            if not user:
+                return self.send_json({"error": "login required"}, 401)
+            return self.send_json(clicker.get_state(user["id"]))
         if path == "/api/events":
             return self.sse_stream()
         if path == "/auth/twitch":
@@ -435,6 +461,42 @@ class Handler(BaseHTTPRequestHandler):
                 if bal is not None:
                     return self.send_json({"points": bal, "granted": game.PASSIVE_POINTS})
             return self.send_json({"ok": True})
+        if path == "/api/clicker/click":
+            user = self.require_user()
+            if not user:
+                return
+            r = clicker.do_click(user["id"])
+            return self.send_json({**r, "state": clicker.get_state(user["id"])})
+        if path == "/api/clicker/tick":
+            user = self.require_user()
+            if not user:
+                return
+            return self.send_json(clicker.get_state(user["id"]))  # accrues auto-income
+        if path == "/api/clicker/buy":
+            user = self.require_user()
+            if not user:
+                return
+            r = clicker.buy_upgrade(user["id"], data.get("upgrade", ""))
+            if "error" in r:
+                return self.send_json(r, 400)
+            return self.send_json({**r, "state": clicker.get_state(user["id"])})
+        if path == "/api/clicker/unlock":
+            user = self.require_user()
+            if not user:
+                return
+            r = clicker.unlock_heroine(user["id"], data.get("heroine", ""))
+            if "error" in r:
+                return self.send_json(r, 400)
+            system_chat(f"💗 @{user['display_name']} unlocked a new heroine in /clicker!")
+            return self.send_json({**r, "state": clicker.get_state(user["id"])})
+        if path == "/api/clicker/select":
+            user = self.require_user()
+            if not user:
+                return
+            r = clicker.select_heroine(user["id"], data.get("heroine", ""))
+            if "error" in r:
+                return self.send_json(r, 400)
+            return self.send_json({**r, "state": clicker.get_state(user["id"])})
         if path == "/api/control":
             user = self.require_streamer()
             if not user:

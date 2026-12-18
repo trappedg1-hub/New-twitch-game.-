@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakura Harem Clicker 💗 — Chat Clash</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/clicker.css">
+</head>
+<body>
+<header>
+  <div class="brand"><a href="/" style="color:inherit;text-decoration:none">⚔️ CHAT CLASH</a> <span style="color:#ff8fb8">💗 Harem Clicker</span>
+    <span class="age-badge">18+ · spicy but stream-safe</span></div>
+  <div class="header-right">
+    <div class="stat-pill">👆 <span id="perClickVal">1</span>/click</div>
+    <div class="stat-pill">⏰ <span id="perSecVal">0</span>/sec</div>
+    <div class="hearts-pill">💗 <span id="heartsVal">0</span></div>
+    <button id="soundBtn" class="btn btn-ghost">🔊</button>
+  </div>
+</header>
+
+<div id="loginGate" class="panel hidden" style="margin:18px">
+  <h2>💗 Log in to play the Harem Clicker</h2>
+  <p style="color:var(--muted);margin:10px 0">Hearts are saved to your account. Head back and hit
+  <b>Login with Twitch</b> (or demo login), then come back here.</p>
+  <a class="btn btn-twitch btn-big" href="/" style="text-decoration:none">← Log in at Chat Clash</a>
+</div>
+
+<main id="gameMain" class="clicker-wrap hidden">
+  <section class="stage panel">
+    <div id="dialogue" class="dialogue">Oh! A new face~ Welcome in!</div>
+
+    <button id="heroineBtn" class="heroine-btn" title="Click me!">
+      <span id="heroineEmoji" class="heroine-emoji">👩‍🍳</span>
+      <span id="floatLayer" class="float-layer"></span>
+    </button>
+
+    <div id="heroineName" class="heroine-name">Sakura, 23 · Café Sweetheart</div>
+    <div id="heroineOutfit" class="heroine-outfit">👗 Casual Tee</div>
+
+    <div class="combo-row">
+      <span id="comboLabel">CLICK ME!</span>
+      <div class="combo-track"><div id="comboFill" class="combo-fill"></div></div>
+      <span id="comboMult" class="combo-mult">x1</span>
+    </div>
+
+    <div class="affection-row">
+      <span id="stageLabel">💞 Stranger</span>
+      <div class="aff-track"><div id="affFill" class="aff-fill"></div></div>
+      <span id="affText">0/200</span>
+    </div>
+    <div id="totalClicks" class="total-clicks">0 total clicks</div>
+  </section>
+
+  <aside class="clicker-side">
+    <div class="panel">
+      <div class="panel-title">💃 Your Heroines <span class="hint">— click a girl to spend time with her</span></div>
+      <div id="heroineGrid" class="heroine-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🛍️ Shop <span class="hint">— upgrades &amp; auto-income</span></div>
+      <div id="shopList" class="shop-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🏆 Most Loved (hearts leaderboard)</div>
+      <ol id="clickerBoard" class="leaderboard"></ol>
+    </div>
+
+    <div class="panel howto">
+      <div class="panel-title">🎮 How it works</div>
+      <ul>
+        <li>👆 <b>Click your heroine</b> to earn 💗 hearts + affection. Fast clicking builds a <b>x2–x5 combo</b>!</li>
+        <li>💞 200 clicks advances her stage &amp; unlocks a new <b>outfit</b>.</li>
+        <li>🛍️ Spend hearts on faster fingers &amp; businesses that earn while you watch the stream.</li>
+        <li>💃 Unlock all 6 heroines — from café sweetheart to club-owner empress.</li>
+        <li>⌨️ In Twitch chat: <code>!click</code> · <code>!harem</code></li>
+      </ul>
+      <p class="hint" style="margin-top:8px">All heroines are adults (23+) and the content is suggestive, not explicit — safe to stream.</p>
+    </div>
+  </aside>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/static/clicker.js"></script>
+</body>
+</html>

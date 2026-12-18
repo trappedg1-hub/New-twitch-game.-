@@ -73,6 +73,7 @@ perfect for your stream layout.
 | `game.py` | Champions, battle simulation (seeded/deterministic), round state machine, odds/payout math |
 | `db.py` | SQLite: users, ledger, bets, rounds (every point movement is auditable) |
 | `twitch.py` | OAuth login, Helix Predictions client, IRC chat bot |
+| `clicker.py` | Harem Clicker: heroines, upgrades, combos, hearts economy |
 | `static/` | Animated arena frontend (canvas particles, synth SFX, damage numbers, confetti) |
 
 Live updates flow over **Server-Sent Events** (`GET /api/events`); the battle

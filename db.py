@@ -58,6 +58,29 @@ CREATE TABLE IF NOT EXISTS ledger (
     ref_id        INTEGER,
     created_at    REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS clicker_profiles (
+    user_id         INTEGER PRIMARY KEY REFERENCES users(id),
+    hearts          REAL NOT NULL DEFAULT 0,
+    total_hearts    REAL NOT NULL DEFAULT 0,
+    clicks          INTEGER NOT NULL DEFAULT 0,
+    power_level     INTEGER NOT NULL DEFAULT 0,
+    combo           INTEGER NOT NULL DEFAULT 0,
+    combo_until     REAL NOT NULL DEFAULT 0,
+    current_heroine TEXT NOT NULL DEFAULT 'sakura',
+    last_tick       REAL NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS clicker_upgrades (
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    upgrade_id TEXT NOT NULL,
+    count      INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(user_id, upgrade_id)
+);
+CREATE TABLE IF NOT EXISTS clicker_unlocks (
+    user_id   INTEGER NOT NULL REFERENCES users(id),
+    heroine_id TEXT NOT NULL,
+    affection INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(user_id, heroine_id)
+);
 CREATE INDEX IF NOT EXISTS idx_bets_round ON bets(round_id);
 CREATE INDEX IF NOT EXISTS idx_ledger_user ON ledger(user_id);
 """

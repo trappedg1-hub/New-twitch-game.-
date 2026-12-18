@@ -1,0 +1,49 @@
+.age-badge{background:#7a1538;color:#ffd3e3;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;margin-left:8px;vertical-align:middle}
+.stat-pill{background:#000;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px}
+.hearts-pill{background:linear-gradient(90deg,#4a0f2e,#6d1443);border:1px solid #ff8fb8;color:#ffd3e3;font-weight:900;padding:7px 18px;border-radius:999px;font-size:17px}
+.hearts-pill.bump{animation:bump .3s}
+.clicker-wrap{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:14px;padding:14px 18px 0;max-width:1500px;margin:0 auto}
+.stage{text-align:center;position:relative;background:radial-gradient(700px 420px at 50% -10%,#4a1230 0%,var(--panel) 60%);overflow:hidden}
+.dialogue{display:inline-block;background:#fff;color:#5b2140;font-weight:700;font-size:16px;padding:10px 18px;
+  border-radius:16px 16px 16px 4px;max-width:520px;min-height:44px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.dialogue.pop{animation:textPop .3s}
+.heroine-btn{display:block;margin:22px auto 6px;width:300px;height:300px;border-radius:50%;cursor:pointer;position:relative;
+  border:5px solid #ff8fb8;background:radial-gradient(circle at 35% 30%,#5c1a3f,#22081a 75%);
+  box-shadow:0 0 45px rgba(255,95,162,.5),inset 0 0 40px rgba(255,95,162,.25);transition:transform .08s}
+.heroine-btn:active{transform:scale(.94)}
+.heroine-btn.boing .heroine-emoji{animation:boing .28s}
+@keyframes boing{35%{transform:scale(1.16) rotate(var(--tilt,-4deg))}70%{transform:scale(.96) rotate(calc(var(--tilt,-4deg) * -.5))}}
+.heroine-emoji{font-size:150px;line-height:1;display:block;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55));animation:idleBob 2.4s ease-in-out infinite;pointer-events:none}
+.float-layer{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.float-heart{position:absolute;font-size:26px;pointer-events:none;animation:floatUp .95s ease-out forwards;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+@keyframes floatUp{15%{opacity:1}100%{opacity:0;transform:translateY(-110px) scale(1.35) rotate(14deg)}}
+.heroine-name{font-size:26px;font-weight:900;color:#ffd3e3}
+.heroine-outfit{color:var(--muted);font-weight:700;margin:3px 0 14px;font-size:15px}
+.combo-row{display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto 10px;font-weight:900;font-size:13px}
+.combo-track{flex:1;height:14px;background:#000;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.combo-fill{height:100%;width:0;background:linear-gradient(90deg,#ff5f9e,#ffb020);transition:width .15s}
+.combo-row.hot .combo-fill{animation:hypePulse .3s infinite alternate}
+.combo-mult{color:#ffb020;font-size:20px;min-width:44px}
+.affection-row{display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto;font-weight:800;font-size:13px;color:#ff8fb8}
+.aff-track{flex:1;height:12px;background:#000;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.aff-fill{height:100%;width:0;background:linear-gradient(90deg,#ff5f9e,#ff8fb8);transition:width .3s}
+.total-clicks{color:var(--muted);font-size:12px;margin-top:10px}
+.heroine-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hero-card{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;color:var(--text);transition:all .15s}
+.hero-card:hover{transform:translateY(-2px);border-color:#ff8fb8}
+.hero-card.current{border-color:#ff5f9e;box-shadow:0 0 16px rgba(255,95,158,.55)}
+.hero-card .he{font-size:38px;display:block}
+.hero-card.locked .he{filter:grayscale(1) brightness(.6)}
+.hero-card .hn{font-weight:900;font-size:13px;margin-top:4px}
+.hero-card .hs{font-size:11px;color:#ff8fb8;font-weight:700}
+.hero-card .hc{font-size:11px;color:var(--gold);font-weight:800}
+.shop-list{display:flex;flex-direction:column;gap:8px}
+.shop-row{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+.shop-row .se{font-size:26px}
+.shop-row .sd{flex:1;min-width:0}
+.shop-row .sn{font-weight:900;font-size:14px}
+.shop-row .sdesc{font-size:12px;color:var(--muted)}
+.shop-row .own{font-size:12px;color:#ff8fb8;font-weight:900}
+.buy-btn{background:linear-gradient(135deg,#ff5f9e,#d61f7a);border:none;color:#fff;font-weight:900;border-radius:8px}
+.buy-btn:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:1000px){.clicker-wrap{grid-template-columns:1fr}.heroine-btn{width:230px;height:230px}.heroine-emoji{font-size:112px}}
