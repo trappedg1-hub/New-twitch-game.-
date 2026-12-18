@@ -1,0 +1,6 @@
+.env
+chatclash.db
+chatclash.db-wal
+chatclash.db-shm
+__pycache__/
+*.pyc

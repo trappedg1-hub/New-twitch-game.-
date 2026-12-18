@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Clash — Twitch Prediction Battles</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="no-overlay">
+  <div class="brand"><span class="logo">⚔️</span> CHAT&nbsp;CLASH
+    <span class="live-badge" id="liveBadge">● LIVE</span>
+  </div>
+  <div class="header-right">
+    <button id="dailyBtn" class="btn btn-ghost hidden">🎁 Daily +500</button>
+    <div id="pointsPill" class="points-pill hidden">💰 <span id="pointsVal">0</span></div>
+    <button id="soundBtn" class="btn btn-ghost" title="Toggle sound">🔊</button>
+    <div id="authArea">
+      <button id="loginBtn" class="btn btn-twitch">🟣 Login with Twitch</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ======================= ARENA ======================= -->
+  <section class="arena-panel">
+    <div id="announce" class="announce">Welcome to Chat Clash!</div>
+
+    <div class="phase-row">
+      <div id="phaseLabel" class="phase-label">Waiting…</div>
+      <div class="phase-track"><div id="phaseBar" class="phase-bar"></div></div>
+      <div id="phaseTimer" class="phase-timer"></div>
+    </div>
+
+    <div id="arena" class="arena">
+      <canvas id="fx"></canvas>
+      <div id="dmgLayer" class="dmg-layer"></div>
+
+      <div class="fighter fighter-red" id="cardRed">
+        <div class="avatar-ring red-ring"><div class="avatar" id="avatarRed">🐉</div></div>
+        <div class="f-name" id="nameRed">VERMILLION</div>
+        <div class="f-title" id="titleRed">Dragon of Embers</div>
+        <div class="hp-track"><div class="hp-ghost" id="hpGhostRed"></div><div class="hp-fill red-fill" id="hpRed"></div>
+          <span class="hp-text" id="hpTextRed">—</span></div>
+        <div class="hype-row"><span>⚡ SKILL</span><div class="hype-track"><div class="hype-fill" id="hypeRed"></div></div></div>
+        <div class="f-skill" id="skillRed">🔥 Inferno Breath</div>
+      </div>
+
+      <div class="center-col">
+        <div id="vsBadge" class="vs-badge">VS</div>
+        <div id="koBadge" class="ko-badge hidden">K.O.!</div>
+        <div id="turnInfo" class="turn-info"></div>
+      </div>
+
+      <div class="fighter fighter-blue" id="cardBlue">
+        <div class="avatar-ring blue-ring"><div class="avatar" id="avatarBlue">🐋</div></div>
+        <div class="f-name" id="nameBlue">LEVIATHAN</div>
+        <div class="f-title" id="titleBlue">Abyss Serpent</div>
+        <div class="hp-track"><div class="hp-ghost" id="hpGhostBlue"></div><div class="hp-fill blue-fill" id="hpBlue"></div>
+          <span class="hp-text" id="hpTextBlue">—</span></div>
+        <div class="hype-row"><span>⚡ SKILL</span><div class="hype-track"><div class="hype-fill" id="hypeBlue"></div></div></div>
+        <div class="f-skill" id="skillBlue">❄️ Glacial Lance</div>
+      </div>
+    </div>
+
+    <div id="battleText" class="battle-text">Place your bets, chat decides the champion's fate…</div>
+
+    <div class="controls no-overlay" id="controls">
+      <div class="controls-title">🎬 Streamer controls
+        <span id="controlsLock" class="lock-note"></span></div>
+      <div class="controls-row">
+        <button id="openBtn" class="btn btn-primary">⚔️ Open prediction</button>
+        <button id="closeBtn" class="btn btn-danger">🔒 Close &amp; fight!</button>
+        <button id="cancelBtn" class="btn btn-ghost">🚫 Cancel round</button>
+      </div>
+      <div class="controls-row toggles">
+        <label><input type="checkbox" id="autoToggle" checked> Auto-loop next round</label>
+        <label><input type="checkbox" id="simToggle" checked> Simulated crowd (demo)</label>
+        <span class="hint">Overlay for OBS: add <code>?overlay=1</code> to the URL</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= RIGHT RAIL ======================= -->
+  <aside class="rail">
+    <div class="panel" id="betPanel">
+      <div class="panel-title">🔮 PREDICTION <span id="poolTotal" class="pool-total">0 pts in pool</span></div>
+
+      <div class="split-bar"><div id="splitRed" class="split red-split"></div><div id="splitBlue" class="split blue-split"></div></div>
+      <div class="split-labels"><span id="splitRedLabel">🔴 0%</span><span id="splitBlueLabel">🔵 0%</span></div>
+
+      <div class="bet-cards">
+        <button class="bet-card red-card" id="betRedCard">
+          <div class="bc-side">🔴 <span id="bcRedName">RED</span></div>
+          <div class="bc-pool" id="poolRed">0</div>
+          <div class="bc-odds"><span id="oddsRed">1.0x</span> payout</div>
+        </button>
+        <button class="bet-card blue-card" id="betBlueCard">
+          <div class="bc-side">🔵 <span id="bcBlueName">BLUE</span></div>
+          <div class="bc-pool" id="poolBlue">0</div>
+          <div class="bc-odds"><span id="oddsBlue">1.0x</span> payout</div>
+        </button>
+      </div>
+
+      <div id="myBetInfo" class="my-bet hidden"></div>
+
+      <div class="amount-row">
+        <button class="chip" data-amt="10">10</button>
+        <button class="chip" data-amt="50">50</button>
+        <button class="chip" data-amt="100">100</button>
+        <button class="chip" data-amt="500">500</button>
+        <button class="chip chip-all" data-amt="all">ALL IN</button>
+      </div>
+      <div class="bet-action-row">
+        <input id="betAmountInput" type="number" min="1" placeholder="Custom amount…" class="amount-input">
+        <button id="placeBetBtn" class="btn btn-primary bet-btn">PLACE BET</button>
+      </div>
+      <div id="betHint" class="bet-hint">Pick a side, pick an amount — winners split the pool (5% rake).</div>
+
+      <div class="bets-list" id="betsList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🏆 LEADERBOARD</div>
+      <ol id="leaderboard" class="leaderboard"></ol>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">📜 RECENT RESULTS</div>
+      <div id="recentResults" class="recent"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- ======================= CHAT ======================= -->
+<div class="bottom no-overlay">
+  <section class="panel chat-panel">
+    <div class="panel-title">💬 LIVE CHAT <span class="hint">— try <code>!bet red 100</code>, <code>!daily</code>, <code class="cmd">!help</code></span></div>
+    <div id="chatFeed" class="chat-feed"></div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" type="text" placeholder="Message… (!bet red 100)" autocomplete="off" maxlength="300">
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>
+  </section>
+
+  <section class="panel howto">
+    <div class="panel-title">🎮 HOW IT WORKS</div>
+    <ul>
+      <li>🔑 <b>Log in</b> (Twitch, or demo mode) — you start with <b>1,000 pts</b>.</li>
+      <li>⏱️ Earn <b>+10 pts/min</b> just for watching, +500 daily bonus.</li>
+      <li>🔮 When a prediction opens, bet points on a champion — here or in Twitch chat with <code>!bet red 100</code>.</li>
+      <li>⚔️ Fighters auto-battle: crits, dodges, shields and hype-charged skills.</li>
+      <li>💰 Winners split the whole pool parimutuel-style (5% rake)!</li>
+    </ul>
+    <div class="panel-title" style="margin-top:10px">⌨️ CHAT COMMANDS</div>
+    <ul class="cmds">
+      <li><code>!bet red|blue &lt;amount|all&gt;</code></li>
+      <li><code>!points</code> · <code>!daily</code> · <code>!top</code> · <code>!help</code></li>
+      <li>Streamer: <code>!start</code> · <code>!close</code> · <code>!cancel</code></li>
+    </ul>
+  </section>
+</div>
+
+<!-- ======================= LOGIN MODAL ======================= -->
+<div id="loginModal" class="modal hidden">
+  <div class="modal-card">
+    <button id="loginClose" class="modal-x">✕</button>
+    <h2>⚔️ Join Chat Clash</h2>
+    <p id="twitchLoginWrap">
+      <a class="btn btn-twitch btn-big" href="/auth/twitch">🟣 Login with Twitch</a>
+    </p>
+    <div id="demoLoginWrap" class="demo-login hidden">
+      <p class="demo-note">🧪 <b>Demo mode</b> — no Twitch keys configured on this server.
+      Pick a username to try the full game loop instantly:</p>
+      <form id="demoForm">
+        <input id="demoName" type="text" placeholder="e.g. hype_fan_99" maxlength="25">
+        <button class="btn btn-primary btn-big" type="submit">Enter demo →</button>
+      </form>
+      <p class="demo-note">Streamers: add <code>TWITCH_CLIENT_ID/SECRET</code> to <code>.env</code>
+      (see README) to enable real Twitch login, native predictions &amp; chat bot.</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
